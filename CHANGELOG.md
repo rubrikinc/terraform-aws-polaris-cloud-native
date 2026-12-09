@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.6.0
 * Support AWS accounts using multiple roles by passing the AWS account ID (`native_id`) to the artifacts and permissions
   data sources. Requires the RSC (Polaris) provider v1.13.0 or later.
 * Read trust policies from the RSC cloud account so that all role keys are supported. On upgrade, Terraform removes

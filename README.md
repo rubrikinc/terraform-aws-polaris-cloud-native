@@ -47,7 +47,7 @@ that role separately. For a single-role account, the cross-account role is keyed
 
 ## Changelog
 
-### Unreleased
+### v0.6.0
 * Support AWS accounts using multiple roles. Requires the RSC (Polaris) provider v1.13.0 or later.
 * Read trust policies from the RSC cloud account. On upgrade, Terraform removes the standalone trust policy resources
   from state without deleting any trust policies in RSC.
