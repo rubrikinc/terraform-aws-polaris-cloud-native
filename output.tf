@@ -11,7 +11,13 @@ output "worker_instance_profile" {
 }
 
 output "aws_iam_cross_account_role_arn" {
-  value = local.roles["CROSSACCOUNT"].arn
+  description = "ARN of the legacy CROSSACCOUNT role, or null for accounts using multiple roles."
+  value       = try(local.roles["CROSSACCOUNT"].arn, null)
+}
+
+output "aws_iam_role_arns" {
+  description = "IAM role ARNs keyed by RSC role key."
+  value       = tomap({ for key, role in local.roles : key => role.arn })
 }
 
 output "aws_eks_worker_node_role_arn" {

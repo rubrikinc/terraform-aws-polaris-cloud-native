@@ -10,7 +10,7 @@ locals {
         # only policy with that name, so the bare name is safe to use as the
         # key.
         length([for v in value.customer_managed_policies : v if v.name == p.name]) > 1 ? "${p.name}-${substr(sha256(p.policy), 0, 8)}" : p.name
-      ) => {
+        ) => {
         role_key = key
         policy   = p.policy
       }
@@ -32,7 +32,7 @@ locals {
 # Create the required IAM instance profiles.
 resource "aws_iam_instance_profile" "profile" {
   for_each    = data.polaris_aws_cnp_artifacts.artifacts.instance_profile_keys
-  name_prefix = "rubrik-${lower(each.key)}-"
+  name_prefix = "${substr("rubrik-${lower(each.key)}", 0, 37)}-"
   role        = local.roles[each.value].name
   tags        = var.tags
 }
@@ -42,9 +42,9 @@ resource "aws_iam_instance_profile" "profile" {
 # Create the required IAM roles.
 resource "aws_iam_role" "rsc_roles" {
   for_each            = local.legacy_iam_roles ? data.polaris_aws_cnp_artifacts.artifacts.role_keys : []
-  assume_role_policy  = polaris_aws_cnp_account_trust_policy.trust_policy[each.key].policy
+  assume_role_policy  = local.trust_policies[each.key]
   managed_policy_arns = data.polaris_aws_cnp_permissions.permissions[each.key].managed_policies
-  name_prefix         = "rubrik-${lower(each.key)}-"
+  name_prefix         = "${substr("rubrik-${lower(each.key)}", 0, 37)}-"
   path                = var.aws_role_path
   tags                = var.tags
 
@@ -62,8 +62,8 @@ resource "aws_iam_role" "rsc_roles" {
 # Create the required IAM roles.
 resource "aws_iam_role" "customer_inline" {
   for_each           = local.customer_inline_iam_roles ? data.polaris_aws_cnp_artifacts.artifacts.role_keys : []
-  assume_role_policy = polaris_aws_cnp_account_trust_policy.trust_policy[each.key].policy
-  name_prefix        = "rubrik-${lower(each.key)}-"
+  assume_role_policy = local.trust_policies[each.key]
+  name_prefix        = "${substr("rubrik-${lower(each.key)}", 0, 37)}-"
   path               = var.aws_role_path
   tags               = var.tags
 }
@@ -88,8 +88,8 @@ resource "aws_iam_role_policy_attachments_exclusive" "customer_inline" {
 # Create the required IAM roles.
 resource "aws_iam_role" "customer_managed" {
   for_each           = local.customer_managed_iam_roles ? data.polaris_aws_cnp_artifacts.artifacts.role_keys : []
-  assume_role_policy = polaris_aws_cnp_account_trust_policy.trust_policy[each.key].policy
-  name_prefix        = "rubrik-${lower(each.key)}-"
+  assume_role_policy = local.trust_policies[each.key]
+  name_prefix        = "${substr("rubrik-${lower(each.key)}", 0, 37)}-"
   path               = var.aws_role_path
   tags               = var.tags
 }

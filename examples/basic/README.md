@@ -19,7 +19,7 @@ resources.
 | Name | Version |
 | ---- | ------- |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | >=5.26.0 |
-| <a name="requirement_polaris"></a> [polaris](#requirement\_polaris) | >=1.0.0 |
+| <a name="requirement_polaris"></a> [polaris](#requirement\_polaris) | >=1.13.0 |
 
 ## Providers
 

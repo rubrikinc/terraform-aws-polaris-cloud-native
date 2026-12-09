@@ -1,6 +1,7 @@
 # Lookup the instance profiles and roles needed for the specified RSC features.
 data "polaris_aws_cnp_artifacts" "artifacts" {
-  cloud = var.rsc_cloud_type
+  cloud     = var.rsc_cloud_type
+  native_id = var.aws_account_id
 
   dynamic "feature" {
     for_each = var.rsc_aws_features
@@ -18,6 +19,7 @@ data "polaris_aws_cnp_permissions" "permissions" {
   for_each               = data.polaris_aws_cnp_artifacts.artifacts.role_keys
   cloud                  = data.polaris_aws_cnp_artifacts.artifacts.cloud
   ec2_recovery_role_path = var.aws_ec2_recovery_role_path
+  native_id              = var.aws_account_id
   role_key               = each.key
 
   dynamic "feature" {
@@ -46,13 +48,11 @@ resource "polaris_aws_cnp_account" "account" {
   }
 }
 
-# Create a trust policy per IAM role.
-resource "polaris_aws_cnp_account_trust_policy" "trust_policy" {
-  for_each    = data.polaris_aws_cnp_artifacts.artifacts.role_keys
-  account_id  = polaris_aws_cnp_account.account.id
-  features    = polaris_aws_cnp_account.account.feature.*.name
-  external_id = polaris_aws_cnp_account.account.external_id
-  role_key    = each.key
+# The standalone trust policy resource only supports the legacy role keys.
+locals {
+  trust_policies = {
+    for policy in polaris_aws_cnp_account.account.trust_policies : policy.role_key => policy.policy
+  }
 }
 
 # Attach the instance profiles and the roles to the RSC cloud account.
@@ -76,4 +76,12 @@ resource "polaris_aws_cnp_account_attachments" "attachments" {
       permissions = data.polaris_aws_cnp_permissions.permissions[role.key].id
     }
   }
+
+  # Register the roles with RSC only after their IAM permissions are attached.
+  depends_on = [
+    aws_iam_role_policy.customer_inline,
+    aws_iam_role_policy_attachment.customer_managed,
+    aws_iam_role_policy_attachments_exclusive.customer_inline,
+    aws_iam_role_policy_attachments_exclusive.customer_managed,
+  ]
 }
