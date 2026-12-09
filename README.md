@@ -1,5 +1,7 @@
 # Terraform Module - AWS Rubrik Cloud Native
-This module adds an AWS account to Rubrik Security Cloud (RSC/Polaris).
+This module adds an AWS account to Rubrik Security Cloud (RSC/Polaris). It supports both single-role and multi-role
+accounts. RSC determines which role mode to use. Pass an `aws_account_id` that is known at plan time so Terraform can
+look up the required roles and permissions before creating them.
 
 ## Usage
 
@@ -36,10 +38,21 @@ module "cloud_native" {
 }
 ```
 
+Use `aws_iam_role_arns` to look up a role by its RSC role key. For example,
+`module.cloud_native.aws_iam_role_arns["CLOUD_NATIVE_PROTECTION"]` is the protection role ARN when RSC provisions
+that role separately. For a single-role account, the cross-account role is keyed by `CROSSACCOUNT`.
+
 ## Examples
 - [Basic Onboarding](examples/basic)
 
 ## Changelog
+
+### v0.6.0
+* Support AWS accounts using multiple roles. Requires the RSC (Polaris) provider v1.13.0 or later.
+* Read trust policies from the RSC cloud account. On upgrade, Terraform removes the standalone trust policy resources
+  from state without deleting any trust policies in RSC.
+* `aws_iam_cross_account_role_arn` is `null` for multi-role accounts, which have no `CROSSACCOUNT` role. Use the new
+  `aws_iam_role_arns` output to look up a role ARN by its RSC role key.
 
 ### v0.5.3
 * Fix the Module tag in the basic example.
@@ -93,14 +106,14 @@ removed.
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >=1.5.6 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | >=5.26.0 |
-| <a name="requirement_polaris"></a> [polaris](#requirement\_polaris) | >=1.0.0 |
+| <a name="requirement_polaris"></a> [polaris](#requirement\_polaris) | >=1.13.0 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
 | <a name="provider_aws"></a> [aws](#provider\_aws) | >=5.26.0 |
-| <a name="provider_polaris"></a> [polaris](#provider\_polaris) | >=1.0.0 |
+| <a name="provider_polaris"></a> [polaris](#provider\_polaris) | >=1.13.0 |
 
 ## Resources
 
@@ -117,7 +130,6 @@ removed.
 | [aws_iam_role_policy_attachments_exclusive.customer_managed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachments_exclusive) | resource |
 | [polaris_aws_cnp_account.account](https://registry.terraform.io/providers/rubrikinc/polaris/latest/docs/resources/aws_cnp_account) | resource |
 | [polaris_aws_cnp_account_attachments.attachments](https://registry.terraform.io/providers/rubrikinc/polaris/latest/docs/resources/aws_cnp_account_attachments) | resource |
-| [polaris_aws_cnp_account_trust_policy.trust_policy](https://registry.terraform.io/providers/rubrikinc/polaris/latest/docs/resources/aws_cnp_account_trust_policy) | resource |
 | [polaris_aws_cnp_artifacts.artifacts](https://registry.terraform.io/providers/rubrikinc/polaris/latest/docs/data-sources/aws_cnp_artifacts) | data source |
 | [polaris_aws_cnp_permissions.permissions](https://registry.terraform.io/providers/rubrikinc/polaris/latest/docs/data-sources/aws_cnp_permissions) | data source |
 
@@ -148,7 +160,8 @@ No modules.
 | Name | Description |
 | ---- | ----------- |
 | <a name="output_aws_eks_worker_node_role_arn"></a> [aws\_eks\_worker\_node\_role\_arn](#output\_aws\_eks\_worker\_node\_role\_arn) | n/a |
-| <a name="output_aws_iam_cross_account_role_arn"></a> [aws\_iam\_cross\_account\_role\_arn](#output\_aws\_iam\_cross\_account\_role\_arn) | n/a |
+| <a name="output_aws_iam_cross_account_role_arn"></a> [aws\_iam\_cross\_account\_role\_arn](#output\_aws\_iam\_cross\_account\_role\_arn) | ARN of the legacy CROSSACCOUNT role, or null for accounts using multiple roles. |
+| <a name="output_aws_iam_role_arns"></a> [aws\_iam\_role\_arns](#output\_aws\_iam\_role\_arns) | IAM role ARNs keyed by RSC role key. |
 | <a name="output_cluster_master_role_arn"></a> [cluster\_master\_role\_arn](#output\_cluster\_master\_role\_arn) | n/a |
 | <a name="output_rsc_aws_cnp_account_id"></a> [rsc\_aws\_cnp\_account\_id](#output\_rsc\_aws\_cnp\_account\_id) | n/a |
 | <a name="output_worker_instance_profile"></a> [worker\_instance\_profile](#output\_worker\_instance\_profile) | n/a |

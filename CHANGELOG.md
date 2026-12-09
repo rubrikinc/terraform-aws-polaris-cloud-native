@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.6.0
+* Support AWS accounts using multiple roles by passing the AWS account ID (`native_id`) to the artifacts and permissions
+  data sources. Requires the RSC (Polaris) provider v1.13.0 or later.
+* Read trust policies from the RSC cloud account so that all role keys are supported. On upgrade, Terraform removes
+  the standalone trust policy resources from state without deleting any trust policies in RSC.
+* Shorten IAM name prefixes that exceed the AWS limit, and register the roles with RSC after attaching their policies.
+* Return `null` for `aws_iam_cross_account_role_arn` when there is no legacy `CROSSACCOUNT` role, and expose all IAM
+  role ARNs by RSC role key in the new `aws_iam_role_arns` output.
+
 ## v0.5.3
 * Fix the Module tag in the basic example.
 * Change the type of the `aws_regions` variable from `list(string)` to `set(string)`.
